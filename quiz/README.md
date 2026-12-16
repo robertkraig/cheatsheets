@@ -3,6 +3,10 @@
 Random multiple-choice questions built from `JavaScriptToPythonDev.md`. Pick the
 TypeScript version, then the Python version. Both right earns 1 point.
 
+[![Demo: picking a topic, answering in TypeScript then Python, and reviewing the results](docs/demo.gif)](docs/demo.mp4)
+
+_Sped up 3x. Click for the full-quality video._
+
 ## Run it
 
 Needs [uv](https://docs.astral.sh/uv/), Node and make. From `quiz/`:
