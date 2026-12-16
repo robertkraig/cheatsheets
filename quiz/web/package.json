@@ -1,0 +1,19 @@
+{
+  "name": "cheatsheet-quiz-web",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build"
+  },
+  "dependencies": {
+    "lit": "^3.3.3",
+    "markdown-it": "^15.1.0",
+    "shiki": "^4.6.1"
+  },
+  "devDependencies": {
+    "@types/markdown-it": "^14.2.0",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.4"
+  }
+}

@@ -1,0 +1,1239 @@
+# Each question needs both halves right to score a point.
+# `help` lists exact heading text from JavaScriptToPythonDev.md; the server
+# refuses to start if a heading is missing, so renames can't go unnoticed.
+
+# --- Logic -----------------------------------------------------------------
+- id: check-no-value
+  topic: Logic
+  prompt: Run the code only when `x` holds no value (in TypeScript, either null or undefined).
+  typescript:
+    answer: |
+      if (x == null) {
+        run();
+      }
+    wrong:
+      - |
+        if (x === null) {
+          run();
+        }
+      - |
+        if (!x) {
+          run();
+        }
+  python:
+    answer: |
+      if x is None:
+          run()
+    wrong:
+      - |
+        if not x:
+            run()
+      - |
+        if x is null:
+            run()
+  explanation: Loose `== null` matches both null and undefined, while `!x` also catches 0 and "". Python has one empty value, None, and you test it by identity with `is`.
+  help: [None vs null/undefined]
+
+- id: empty-list-check
+  topic: Logic
+  prompt: 'Run the code only when the array/list `items` is empty.'
+  typescript:
+    answer: |
+      if (items.length === 0) {
+        run();
+      }
+    wrong:
+      - |
+        if (!items) {
+          run();
+        }
+      - |
+        if (items === []) {
+          run();
+        }
+  python:
+    answer: |
+      if not items:
+          run()
+    wrong:
+      - |
+        if items is None:
+            run()
+      - |
+        if items.length == 0:
+            run()
+  explanation: Empty arrays are truthy in TypeScript, so check the length. Empty collections are falsy in Python, so `not items` is enough.
+  help: [Truthiness / Falsiness]
+
+- id: ternary
+  topic: Logic
+  prompt: 'Set `msg` to "big" when the number `x` is over 10, otherwise "small".'
+  typescript:
+    answer: |
+      const msg = x > 10 ? "big" : "small";
+    wrong:
+      - |
+        const msg = x > 10 ? "small" : "big";
+      - |
+        const msg = "big" if x > 10 else "small";
+  python:
+    answer: |
+      msg = "big" if x > 10 else "small"
+    wrong:
+      - |
+        msg = x > 10 ? "big" : "small"
+      - |
+        msg = if x > 10: "big" else: "small"
+  explanation: Python puts the true value first, then the condition, then the fallback.
+  help: [Ternary]
+
+- id: error-handling
+  topic: Logic
+  prompt: Call `risky()`, pass any error to `handle`, and always call `cleanup()`.
+  typescript:
+    answer: |
+      try {
+        risky();
+      } catch (e) {
+        handle(e);
+      } finally {
+        cleanup();
+      }
+    wrong:
+      - |
+        try {
+          risky();
+          cleanup();
+        } catch (e) {
+          handle(e);
+        }
+      - |
+        try {
+          risky();
+        } except (e) {
+          handle(e);
+        } finally {
+          cleanup();
+        }
+  python:
+    answer: |
+      try:
+          risky()
+      except Exception as e:
+          handle(e)
+      finally:
+          cleanup()
+    wrong:
+      - |
+        try:
+            risky()
+        catch Exception as e:
+            handle(e)
+        finally:
+            cleanup()
+      - |
+        try:
+            risky()
+        except Exception as e:
+            handle(e)
+        else:
+            cleanup()
+  explanation: Python uses `except ... as e`. Its `else` block runs only when nothing was raised, so it can't replace `finally`.
+  help: [try / catch / finally]
+
+- id: match-value
+  topic: Logic
+  prompt: 'Given the string `status`, call `start()` for "pending", `archive()` for "done", and `unknown()` for anything else.'
+  typescript:
+    answer: |
+      switch (status) {
+        case "pending":
+          start();
+          break;
+        case "done":
+          archive();
+          break;
+        default:
+          unknown();
+      }
+    wrong:
+      - |
+        switch (status) {
+          case "pending":
+            start();
+          case "done":
+            archive();
+          default:
+            unknown();
+        }
+      - |
+        switch (status) {
+          case "pending":
+            start();
+            break;
+          case "done":
+            archive();
+            break;
+          case _:
+            unknown();
+        }
+  python:
+    answer: |
+      match status:
+          case "pending":
+              start()
+          case "done":
+              archive()
+          case _:
+              unknown()
+    wrong:
+      - |
+        switch status:
+            case "pending":
+                start()
+            case "done":
+                archive()
+            default:
+                unknown()
+      - |
+        match status:
+            case "pending":
+                start()
+            case "done":
+                archive()
+            default:
+                unknown()
+  explanation: Without `break`, TypeScript cases fall through. Python cases never do, and `case _` is the default.
+  help: [🎯 Pattern Matching (Python 3.10+)]
+
+# --- Loops -----------------------------------------------------------------
+- id: loop-with-index
+  topic: Loops
+  prompt: 'Loop over the array/list `items` and print each index with its value.'
+  typescript:
+    answer: |
+      items.forEach((item, i) => console.log(i, item));
+    wrong:
+      - |
+        items.forEach((i, item) => console.log(i, item));
+      - |
+        for (const [i, item] of items) console.log(i, item);
+  python:
+    answer: |
+      for i, item in enumerate(items):
+          print(i, item)
+    wrong:
+      - |
+        for item, i in enumerate(items):
+            print(i, item)
+      - |
+        for i, item in items:
+            print(i, item)
+  explanation: forEach passes (value, index), but `enumerate` yields (index, value).
+  help: [for / while, Lists (mutable)]
+
+- id: loop-one-to-five
+  topic: Loops
+  prompt: Print the numbers 1 through 5.
+  typescript:
+    answer: |
+      for (let i = 1; i <= 5; i++) console.log(i);
+    wrong:
+      - |
+        for (let i = 1; i < 5; i++) console.log(i);
+      - |
+        for (let i = 0; i <= 5; i++) console.log(i);
+  python:
+    answer: |
+      for i in range(1, 6):
+          print(i)
+    wrong:
+      - |
+        for i in range(1, 5):
+            print(i)
+      - |
+        for i in range(5):
+            print(i)
+  explanation: The end of `range` is exclusive, so counting to 5 needs 6.
+  help: [range]
+
+- id: loop-key-value
+  topic: Loops
+  prompt: 'Print every key and value in the plain object/dict `data`.'
+  typescript:
+    answer: |
+      for (const [k, v] of Object.entries(data))
+        console.log(k, v);
+    wrong:
+      - |
+        for (const [k, v] of data) console.log(k, v);
+      - |
+        for (const [k, v] in Object.entries(data))
+          console.log(k, v);
+  python:
+    answer: |
+      for k, v in data.items():
+          print(k, v)
+    wrong:
+      - |
+        for k, v in data:
+            print(k, v)
+      - |
+        for k, v in data.entries():
+            print(k, v)
+  explanation: Python dicts have no `.entries()` method; that name comes from JavaScript's `Object.entries()`. The Python version is `.items()`, and looping over a dict directly gives only its keys. In TypeScript a plain object isn't iterable, so use `Object.entries` with `of`.
+  help: [Dictionaries]
+
+- id: safe-lookup
+  topic: Loops
+  prompt: 'Read `count` from the plain object/dict `data`, using 0 only when it is missing.'
+  typescript:
+    answer: |
+      const count = data.count ?? 0;
+    wrong:
+      - |
+        const count = data?.count;
+      - |
+        const count = data.count && 0;
+  python:
+    answer: |
+      count = data.get("count", 0)
+    wrong:
+      - |
+        count = data["count"] or 0
+      - |
+        count = data.count ?? 0
+  explanation: '`data["count"]` raises KeyError before `or` is ever reached. `.get` takes the default as its second argument.'
+  help: [Dictionaries]
+
+- id: parallel-lists
+  topic: Loops
+  prompt: 'Given two arrays/lists of equal length, `names` and `ages`, print each name with the age at the same position.'
+  typescript:
+    answer: |
+      names.forEach((name, i) => console.log(name, ages[i]));
+    wrong:
+      - |
+        names.forEach((name, age) => console.log(name, age));
+      - |
+        for (const name of names) console.log(name, ages[name]);
+  python:
+    answer: |
+      for name, age in zip(names, ages):
+          print(name, age)
+    wrong:
+      - |
+        for name, age in names, ages:
+            print(name, age)
+      - |
+        for name, age in enumerate(names, ages):
+            print(name, age)
+  explanation: '`zip` pairs items by position and stops at the shorter list.'
+  help: [Multiple Iterables (zip)]
+
+- id: search-not-found
+  topic: Loops
+  prompt: 'Print "not found" once, and only if `target` is not in the array/list `items`. The Python version uses a loop with `else`.'
+  typescript:
+    answer: |
+      if (!items.includes(target)) console.log("not found");
+    wrong:
+      - |
+        if (!items.indexOf(target)) console.log("not found");
+      - |
+        if (!(target in items)) console.log("not found");
+  python:
+    answer: |
+      for x in items:
+          if x == target:
+              break
+      else:
+          print("not found")
+    wrong:
+      - |
+        for x in items:
+            if x == target:
+                break
+        print("not found")
+      - |
+        for x in items:
+            if x == target:
+                break
+            else:
+                print("not found")
+  explanation: 'Check what `else` lines up with. Under `for`, it runs once, only if the loop finishes without `break`. Under `if`, it runs for every item that does not match. In everyday Python you would write `if target not in items`. In TypeScript, indexOf gives -1 (truthy) when missing, and `in` checks indexes rather than values.'
+  help: [for-else]
+
+# --- Collections -----------------------------------------------------------
+- id: filter-evens
+  topic: Collections
+  prompt: 'Keep only the even numbers from the array/list `arr`.'
+  typescript:
+    answer: |
+      const evens = arr.filter((x) => x % 2 === 0);
+    wrong:
+      - |
+        const evens = arr.map((x) => x % 2 === 0);
+      - |
+        const evens = arr.find((x) => x % 2 === 0);
+  python:
+    answer: |
+      evens = [x for x in arr if x % 2 == 0]
+    wrong:
+      - |
+        evens = [x if x % 2 == 0 for x in arr]
+      - |
+        evens = [x % 2 == 0 for x in arr]
+  explanation: In a comprehension, a filtering `if` goes after the loop.
+  help: [List/Dict/Set Comprehensions]
+
+- id: filter-then-map
+  topic: Collections
+  prompt: 'From the array/list of numbers `arr`, double every number greater than 5 and drop the rest.'
+  typescript:
+    answer: |
+      const out = arr.filter((x) => x > 5).map((x) => x * 2);
+    wrong:
+      - |
+        const out = arr.map((x) => x * 2).filter((x) => x > 5);
+      - |
+        const out = arr.map((x) => (x > 5 ? x * 2 : x));
+  python:
+    answer: |
+      out = [x * 2 for x in arr if x > 5]
+    wrong:
+      - |
+        out = [x * 2 if x > 5 else x for x in arr]
+      - |
+        out = [x for x in arr if x * 2 > 5]
+  explanation: One comprehension covers both steps. An `if/else` before `for` transforms items but never drops them.
+  help: [List/Dict/Set Comprehensions]
+
+- id: build-lookup
+  topic: Collections
+  prompt: 'From the array/list of numbers `nums`, build a plain object/dict that maps each number to its square.'
+  typescript:
+    answer: |
+      const sq = Object.fromEntries(nums.map((n) => [n, n ** 2]));
+    wrong:
+      - |
+        const sq = Object.entries(nums.map((n) => [n, n ** 2]));
+      - |
+        const sq = nums.map((n) => ({ [n]: n ** 2 }));
+  python:
+    answer: |
+      sq = {n: n ** 2 for n in nums}
+    wrong:
+      - |
+        sq = {n, n ** 2 for n in nums}
+      - |
+        sq = [{n: n ** 2} for n in nums]
+  explanation: A colon inside the braces makes it a dict comprehension. Without one, braces build a set.
+  help: [List/Dict/Set Comprehensions]
+
+- id: first-and-rest
+  topic: Collections
+  prompt: 'Put the first item of the array/list `items` in `first` and all the others in `rest`.'
+  typescript:
+    answer: |
+      const [first, ...rest] = items;
+    wrong:
+      - |
+        const [first, rest] = items;
+      - |
+        const { first, ...rest } = items;
+  python:
+    answer: |
+      first, *rest = items
+    wrong:
+      - |
+        first, rest = items
+      - |
+        first, ...rest = items
+  explanation: Python uses `*` where TypeScript uses `...`.
+  help: [Unpacking / Destructuring]
+
+- id: swap
+  topic: Collections
+  prompt: Swap the values of `a` and `b`.
+  typescript:
+    answer: |
+      [a, b] = [b, a];
+    wrong:
+      - |
+        a = b;
+        b = a;
+      - |
+        { a, b } = { b, a };
+  python:
+    answer: |
+      a, b = b, a
+    wrong:
+      - |
+        a = b
+        b = a
+      - |
+        a, b = a, b
+  explanation: The right side is fully evaluated before anything is assigned, so no temporary variable is needed.
+  help: [Unpacking / Destructuring]
+
+- id: merge-objects
+  topic: Collections
+  prompt: 'Merge the plain objects/dicts `a` and `b` into a new one, with `b` winning on shared keys.'
+  typescript:
+    answer: |
+      const merged = { ...a, ...b };
+    wrong:
+      - |
+        const merged = { ...b, ...a };
+      - |
+        const merged = Object.assign(a, b);
+  python:
+    answer: |
+      merged = {**a, **b}
+    wrong:
+      - |
+        merged = {*a, *b}
+      - |
+        merged = a.update(b)
+  explanation: The later value wins. `{*a, *b}` builds a set of keys, while `update` and `Object.assign(a, b)` change `a` in place (and `update` returns None).
+  help: [Spread Operator Equivalents]
+
+- id: last-two
+  topic: Collections
+  prompt: 'Get the last two items of the array/list `arr`.'
+  typescript:
+    answer: |
+      const last = arr.slice(-2);
+    wrong:
+      - |
+        const last = arr.slice(0, -2);
+      - |
+        const last = arr[-2];
+  python:
+    answer: |
+      last = arr[-2:]
+    wrong:
+      - |
+        last = arr[:-2]
+      - |
+        last = arr[-2]
+  explanation: In Python, `arr[-2]` is the single second-to-last item and `arr[:-2]` is everything except the last two.
+  help: [Slicing]
+
+- id: reverse-copy
+  topic: Collections
+  prompt: 'Make a reversed copy of the array/list `arr` without changing the original.'
+  typescript:
+    answer: |
+      const rev = [...arr].reverse();
+    wrong:
+      - |
+        const rev = arr.reverse();
+      - |
+        const rev = arr.slice(-1);
+  python:
+    answer: |
+      rev = arr[::-1]
+    wrong:
+      - |
+        rev = arr.reverse()
+      - |
+        rev = arr[:-1]
+  explanation: TypeScript's reverse() changes the array in place, so copy first. Python's list.reverse() also works in place, and returns None.
+  help: [Slicing]
+
+- id: flatten
+  topic: Collections
+  prompt: 'Flatten `nested`, an array/list of arrays/lists, by one level.'
+  typescript:
+    answer: |
+      const flat = nested.flat();
+    wrong:
+      - |
+        const flat = [...nested];
+      - |
+        const flat = nested.join();
+  python:
+    answer: |
+      flat = [x for row in nested for x in row]
+    wrong:
+      - |
+        flat = [x for x in row for row in nested]
+      - |
+        flat = [*nested]
+  explanation: Loops in a comprehension read left to right in the same order as nested `for` statements, outer loop first.
+  help: [Flattening Lists/Arrays, Nested Iterations]
+
+- id: any-match
+  topic: Collections
+  prompt: 'Check whether at least one number in the array/list `nums` is negative.'
+  typescript:
+    answer: |
+      const found = nums.some((n) => n < 0);
+    wrong:
+      - |
+        const found = nums.every((n) => n < 0);
+      - |
+        const found = nums.any((n) => n < 0);
+  python:
+    answer: |
+      found = any(n < 0 for n in nums)
+    wrong:
+      - |
+        found = all(n < 0 for n in nums)
+      - |
+        found = nums.some(lambda n: n < 0)
+  explanation: '`some` and `every` become the built-in functions `any` and `all`.'
+  help: [🧩 Functional TL;DR]
+
+# --- Functions -------------------------------------------------------------
+- id: rest-params
+  topic: Functions
+  prompt: Write a function that adds up any number of positional arguments.
+  typescript:
+    answer: |
+      const total = (...nums: number[]) =>
+        nums.reduce((a, b) => a + b, 0);
+    wrong:
+      - |
+        const total = (nums: number[]) =>
+          nums.reduce((a, b) => a + b, 0);
+      - |
+        const total = (*nums: number[]) =>
+          nums.reduce((a, b) => a + b, 0);
+  python:
+    answer: |
+      def total(*nums):
+          return sum(nums)
+    wrong:
+      - |
+        def total(**nums):
+            return sum(nums)
+      - |
+        def total(nums):
+            return sum(nums)
+  explanation: '`*nums` collects positional arguments into a tuple. `**nums` collects keyword arguments into a dict.'
+  help: ["*args and **kwargs - Dynamic Parameters"]
+
+- id: spread-object-args
+  topic: Functions
+  prompt: '`user` is a plain object/dict holding `name` and `age`. Pass its contents to `greet`, which takes one object in TypeScript and keyword arguments in Python.'
+  typescript:
+    answer: |
+      greet({ ...user });
+    wrong:
+      - |
+        greet(...user);
+      - |
+        greet([user]);
+  python:
+    answer: |
+      greet(**user)
+    wrong:
+      - |
+        greet(*user)
+      - |
+        greet(...user)
+  explanation: '`**` unpacks a dict into keyword arguments. A single `*` would pass only its keys, "name" and "age".'
+  help: [Unpacking / Destructuring, "*args and **kwargs - Dynamic Parameters"]
+
+- id: lambda
+  topic: Functions
+  prompt: Write an inline function that doubles a number.
+  typescript:
+    answer: |
+      const double = (x: number) => x * 2;
+    wrong:
+      - |
+        const double = (x: number) => {
+          x * 2;
+        };
+      - |
+        const double = lambda x: x * 2;
+  python:
+    answer: |
+      double = lambda x: x * 2
+    wrong:
+      - |
+        double = lambda x: return x * 2
+      - |
+        double = x => x * 2
+  explanation: A lambda holds a single expression and returns it automatically. In TypeScript, adding braces means you need an explicit return.
+  help: [⚙️ Lambdas vs Functions]
+
+- id: reduce-sum
+  topic: Functions
+  prompt: 'Add up the array/list of numbers `nums` with reduce, starting from 0.'
+  typescript:
+    answer: |
+      const total = nums.reduce((acc, n) => acc + n, 0);
+    wrong:
+      - |
+        const total = nums.reduce(0, (acc, n) => acc + n);
+      - |
+        const total = reduce((acc, n) => acc + n, nums, 0);
+  python:
+    answer: |
+      from functools import reduce
+      total = reduce(lambda acc, n: acc + n, nums, 0)
+    wrong:
+      - |
+        total = nums.reduce(lambda acc, n: acc + n, 0)
+      - |
+        from functools import reduce
+        total = reduce(nums, lambda acc, n: acc + n, 0)
+  explanation: Python's reduce is a function from functools, not a list method. Its order is function, list, starting value.
+  help: [Lambda-based Reduces (JS-style)]
+
+- id: wrapper
+  topic: Functions
+  prompt: "`logCalls` / `log_calls` takes a function and returns a version that logs every call. Use it to make a logging version of `add`."
+  typescript:
+    answer: |
+      function add(a: number, b: number) {
+        return a + b;
+      }
+      const loggedAdd = logCalls(add);
+    wrong:
+      - |
+        function add(a: number, b: number) {
+          return a + b;
+        }
+        const loggedAdd = logCalls(add(1, 2));
+      - |
+        function add(a: number, b: number) {
+          return a + b;
+        }
+        const loggedAdd = () => logCalls(add);
+  python:
+    answer: |
+      @log_calls
+      def add(a, b):
+          return a + b
+    wrong:
+      - |
+        def add(a, b):
+            @log_calls
+            return a + b
+      - |
+        def add(a, b):
+            return log_calls(a + b)
+  explanation: '`@log_calls` is shorthand for `add = log_calls(add)`. In both languages you hand over the function itself, without calling it.'
+  help: [🎨 Decorators (Function Wrappers)]
+
+- id: generator
+  topic: Functions
+  prompt: Write a generator that yields 1 and then 2.
+  typescript:
+    answer: |
+      function* numbers() {
+        yield 1;
+        yield 2;
+      }
+    wrong:
+      - |
+        function numbers() {
+          yield 1;
+          yield 2;
+        }
+      - |
+        function* numbers() {
+          return [1, 2];
+        }
+  python:
+    answer: |
+      def numbers():
+          yield 1
+          yield 2
+    wrong:
+      - |
+        def* numbers():
+            yield 1
+            yield 2
+      - |
+        def numbers():
+            return 1
+            return 2
+  explanation: TypeScript marks generators with `function*`. In Python, using `yield` is all it takes.
+  help: [🔄 Generators (Lazy Evaluation)]
+
+# --- Types -----------------------------------------------------------------
+- id: typed-function
+  topic: Types
+  prompt: Declare `greet`, which takes a string and a whole number and returns a string.
+  typescript:
+    answer: |
+      function greet(name: string, age: number): string {
+        return `${name} is ${age}`;
+      }
+    wrong:
+      - |
+        function greet(name: string, age: int): string {
+          return `${name} is ${age}`;
+        }
+      - |
+        function greet(name: string, age: number) -> string {
+          return `${name} is ${age}`;
+        }
+  python:
+    answer: |
+      def greet(name: str, age: int) -> str:
+          return f"{name} is {age}"
+    wrong:
+      - |
+        def greet(name: str, age: int): str
+            return f"{name} is {age}"
+      - |
+        def greet(str name, int age) -> str:
+            return f"{name} is {age}"
+  explanation: Python writes the return type after `->`. TypeScript has only `number`, with no separate int type.
+  help: [Function Signatures]
+
+- id: nullable-param
+  topic: Types
+  prompt: Declare a parameter `value` that must be passed, but may be a string or null/None.
+  typescript:
+    answer: |
+      function run(value: string | null): void {}
+    wrong:
+      - |
+        function run(value?: string): void {}
+      - |
+        function run(value: string || null): void {}
+  python:
+    answer: |
+      def run(value: str | None) -> None: ...
+    wrong:
+      - |
+        def run(value: str or None) -> None: ...
+      - |
+        def run(value: str = None) -> None: ...
+  explanation: '`str or None` simply evaluates to `str`. A default of None makes the argument optional to pass, which is a different thing from allowing None.'
+  help: [Union Types]
+
+- id: literal-type
+  topic: Types
+  prompt: Define a type that only allows "on" or "off".
+  typescript:
+    answer: |
+      type Mode = "on" | "off";
+    wrong:
+      - |
+        type Mode = ["on", "off"];
+      - |
+        type Mode = Literal["on", "off"];
+  python:
+    answer: |
+      from typing import Literal
+      Mode = Literal["on", "off"]
+    wrong:
+      - |
+        Mode = "on" | "off"
+      - |
+        from typing import Union
+        Mode = Union["on", "off"]
+  explanation: Python needs `Literal` for exact values. `"on" | "off"` raises a TypeError, and Union would treat the strings as type names.
+  help: [Literal Types & Enums]
+
+- id: optional-key
+  topic: Types
+  prompt: 'Define the type of a plain object/dict for a user: `id` is required, and the `email` key may be left out entirely. In Python, use `TypedDict` from `typing`.'
+  typescript:
+    answer: |
+      interface User {
+        id: number;
+        email?: string;
+      }
+    wrong:
+      - |
+        interface User {
+          id: number;
+          email: string | undefined;
+        }
+      - |
+        interface User {
+          id: number;
+          email: string?;
+        }
+  python:
+    answer: |
+      class User(TypedDict):
+          id: int
+          email: NotRequired[str]
+    wrong:
+      - |
+        class User(TypedDict):
+            id: int
+            email: Optional[str]
+      - |
+        class User(TypedDict):
+            id: int
+            email?: str
+  explanation: '`Optional[str]` means "a string or None", so the key must still be there. `NotRequired[str]` lets the key be missing, like `email?: string`.'
+  help: [TypedDict (Interface for Dicts)]
+
+- id: callback-type
+  topic: Types
+  prompt: Define a type for a function that takes a string and returns nothing.
+  typescript:
+    answer: |
+      type Handler = (event: string) => void;
+    wrong:
+      - |
+        type Handler = (event: string): void;
+      - |
+        type Handler = void => (event: string);
+  python:
+    answer: |
+      Handler = Callable[[str], None]
+    wrong:
+      - |
+        Handler = Callable[str, None]
+      - |
+        Handler = Callable[[None], str]
+  explanation: Callable takes a list of argument types first, then the return type.
+  help: [Callable Types (Function Types)]
+
+- id: structural-type
+  topic: Types
+  prompt: Define a type matched by any object with a `draw` method, without it having to inherit from or implement anything.
+  typescript:
+    answer: |
+      interface Drawable {
+        draw(): void;
+      }
+    wrong:
+      - |
+        interface Drawable {
+          draw: void;
+        }
+      - |
+        enum Drawable {
+          draw = "void",
+        }
+  python:
+    answer: |
+      class Drawable(Protocol):
+          def draw(self) -> None: ...
+    wrong:
+      - |
+        class Drawable(ABC):
+            @abstractmethod
+            def draw(self) -> None: ...
+      - |
+        class Drawable(TypedDict):
+            draw: None
+  explanation: Protocol matches by shape, like a TypeScript interface. An ABC requires classes to inherit from it.
+  help: ["Advanced: Protocol (Structural Typing)"]
+
+# --- Classes ---------------------------------------------------------------
+- id: constructor
+  topic: Classes
+  prompt: Define a class that stores the `name` passed to its constructor.
+  typescript:
+    answer: |
+      class Animal {
+        name: string;
+        constructor(name: string) {
+          this.name = name;
+        }
+      }
+    wrong:
+      - |
+        class Animal {
+          name: string;
+          constructor(name: string) {
+            name = name;
+          }
+        }
+      - |
+        class Animal {
+          name: string;
+          __init__(name: string) {
+            this.name = name;
+          }
+        }
+  python:
+    answer: |
+      class Animal:
+          def __init__(self, name):
+              self.name = name
+    wrong:
+      - |
+        class Animal:
+            def __init__(name):
+                self.name = name
+      - |
+        class Animal:
+            def constructor(self, name):
+                this.name = name
+  explanation: Python's constructor is `__init__`, and `self` must be listed as the first parameter.
+  help: [🧱 Classes]
+
+- id: call-parent
+  topic: Classes
+  prompt: In a subclass constructor, pass `name` to the parent constructor.
+  typescript:
+    answer: |
+      constructor(name: string) {
+        super(name);
+      }
+    wrong:
+      - |
+        constructor(name: string) {
+          super.constructor(name);
+        }
+      - |
+        constructor(name: string) {
+          parent(name);
+        }
+  python:
+    answer: |
+      def __init__(self, name):
+          super().__init__(name)
+    wrong:
+      - |
+        def __init__(self, name):
+            super(name)
+      - |
+        def __init__(self, name):
+            super().__init__(self, name)
+  explanation: In Python, `super()` gives you the parent, then you call its `__init__`. `self` is passed automatically.
+  help: [Notes]
+
+- id: getter
+  topic: Classes
+  prompt: Add a computed `area` that is read as `sq.area`, without parentheses.
+  typescript:
+    answer: |
+      class Square {
+        constructor(private side: number) {}
+        get area() {
+          return this.side ** 2;
+        }
+      }
+    wrong:
+      - |
+        class Square {
+          constructor(private side: number) {}
+          area() {
+            return this.side ** 2;
+          }
+        }
+      - |
+        class Square {
+          constructor(private side: number) {}
+          static area() {
+            return this.side ** 2;
+          }
+        }
+  python:
+    answer: |
+      class Square:
+          def __init__(self, side):
+              self.side = side
+
+          @property
+          def area(self):
+              return self.side ** 2
+    wrong:
+      - |
+        class Square:
+            def __init__(self, side):
+                self.side = side
+
+            def area(self):
+                return self.side ** 2
+      - |
+        class Square:
+            def __init__(self, side):
+                self.side = side
+
+            @staticmethod
+            def area(self):
+                return self.side ** 2
+  explanation: '`@property` is Python''s version of a `get` accessor.'
+  help: [Common Built-in Decorators, Notes]
+
+- id: data-class
+  topic: Classes
+  prompt: Define a `User` with `id` and `name`, without writing the field assignments yourself.
+  typescript:
+    answer: |
+      class User {
+        constructor(
+          public id: number,
+          public name: string,
+        ) {}
+      }
+    wrong:
+      - |
+        class User {
+          constructor(id: number, name: string) {}
+        }
+      - |
+        @dataclass
+        class User {
+          id: number;
+          name: string;
+        }
+  python:
+    answer: |
+      @dataclass
+      class User:
+          id: int
+          name: str
+    wrong:
+      - |
+        class User:
+            id: int
+            name: str
+      - |
+        @dataclass
+        class User:
+            def __init__(self, id, name): ...
+  explanation: '`@dataclass` generates `__init__` from the annotated fields. In TypeScript, `public` on a constructor parameter creates and assigns the field.'
+  help: [Dataclasses - Less Boilerplate]
+
+# --- Modules ---------------------------------------------------------------
+- id: named-import
+  topic: Modules
+  prompt: Import only `add` from the `math_helpers` module.
+  typescript:
+    answer: |
+      import { add } from "./math_helpers";
+    wrong:
+      - |
+        import add from "./math_helpers";
+      - |
+        import * as add from "./math_helpers";
+  python:
+    answer: |
+      from math_helpers import add
+    wrong:
+      - |
+        import add from math_helpers
+      - |
+        import math_helpers as add
+  explanation: Python puts the module first. Without braces, TypeScript would import the default export.
+  help: [Import Patterns]
+
+- id: sibling-import
+  topic: Modules
+  prompt: From inside the `utils` package, import `add` from the neighbouring file `helpers` using a relative import.
+  typescript:
+    answer: |
+      import { add } from "./helpers";
+    wrong:
+      - |
+        import { add } from "../helpers";
+      - |
+        import { add } from "helpers";
+  python:
+    answer: |
+      from .helpers import add
+    wrong:
+      - |
+        from ..helpers import add
+      - |
+        from ./helpers import add
+  explanation: In Python one dot means the current package and two dots mean its parent.
+  help: [Relative vs Absolute Imports]
+
+# --- Async and resources ---------------------------------------------------
+- id: parallel-await
+  topic: Async
+  prompt: Inside an async function, run both fetches at the same time and wait for both results.
+  typescript:
+    answer: |
+      const [users, posts] = await Promise.all([
+        fetchUsers(),
+        fetchPosts(),
+      ]);
+    wrong:
+      - |
+        const users = await fetchUsers();
+        const posts = await fetchPosts();
+      - |
+        const [users, posts] = await Promise.race([
+          fetchUsers(),
+          fetchPosts(),
+        ]);
+  python:
+    answer: |
+      users, posts = await asyncio.gather(
+          fetch_users(),
+          fetch_posts(),
+      )
+    wrong:
+      - |
+        users = await fetch_users()
+        posts = await fetch_posts()
+      - |
+        users, posts = asyncio.gather(
+            fetch_users(),
+            fetch_posts(),
+        )
+  explanation: '`asyncio.gather` is the counterpart to Promise.all, and it has to be awaited. Awaiting one call after another runs them in sequence.'
+  help: [⚡ Async/Await, Common Pitfalls]
+
+- id: async-from-sync
+  topic: Async
+  prompt: From ordinary non-async code, start the async function `main` and print its result.
+  typescript:
+    answer: |
+      main().then((result) => console.log(result));
+    wrong:
+      - |
+        console.log(main());
+      - |
+        main.then((result) => console.log(result));
+  python:
+    answer: |
+      print(asyncio.run(main()))
+    wrong:
+      - |
+        print(main())
+      - |
+        print(asyncio.run(main))
+  explanation: Calling an async function in Python only creates a coroutine. `asyncio.run` starts the event loop and takes that coroutine, so `main` needs its parentheses.
+  help: [Key Differences, Common Pitfalls]
+
+- id: cleanup-resource
+  topic: Resources
+  prompt: Open `data.txt`, read it, and make sure the file is closed even if reading fails.
+  typescript:
+    answer: |
+      const fd = fs.openSync("data.txt", "r");
+      try {
+        text = fs.readFileSync(fd, "utf8");
+      } finally {
+        fs.closeSync(fd);
+      }
+    wrong:
+      - |
+        const fd = fs.openSync("data.txt", "r");
+        text = fs.readFileSync(fd, "utf8");
+        fs.closeSync(fd);
+      - |
+        const fd = fs.openSync("data.txt", "r");
+        try {
+          text = fs.readFileSync(fd, "utf8");
+        } catch {
+          fs.closeSync(fd);
+        }
+  python:
+    answer: |
+      with open("data.txt") as f:
+          text = f.read()
+    wrong:
+      - |
+        f = open("data.txt")
+        text = f.read()
+        f.close()
+      - |
+        try open("data.txt") as f:
+            text = f.read()
+  explanation: '`with` closes the file however the block ends. In the TypeScript `catch` version, the file stays open when reading succeeds.'
+  help: [🎁 Context Managers (`with` statements)]

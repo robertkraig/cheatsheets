@@ -1,4 +1,4 @@
-# [title:JavaScript → Python Developer's Handbook]# JavaScript → Python Developer's Handbook
+# JavaScript → Python Developer's Handbook
 
 > A side-by-side translation of common JavaScript patterns to Python equivalents — covering logic, loops, lambdas, classes, reduce (with lambdas and named functions), modules, and `__init__.py`.
 
@@ -425,7 +425,7 @@ copy = original.copy()
 import copy
 deep_copy = copy.deepcopy(original)
 
-# Dict spread (Python 3.9+)
+# Dict spread (Python 3.5+)
 merged = {**obj1, **obj2}
 # or
 merged = obj1 | obj2  # Python 3.9+
@@ -700,7 +700,9 @@ let data: any = "whatever";
 name: str = "Alice"
 age: int = 25
 active: bool = True
-data: any = "whatever"  # or use Any from typing
+
+from typing import Any
+data: Any = "whatever"  # capital A - lowercase any() is a builtin function
 ```
 
 ### Function Signatures
@@ -719,7 +721,9 @@ const add = (a: number, b: number): number => a + b;
 def greet(name: str, age: int) -> str:
     return f"{name} is {age}"
 
-add = lambda a: int, b: int: a + b  # lambdas rarely typed
+# Lambda parameters can't be annotated - type the variable instead
+from typing import Callable
+add: Callable[[int, int], int] = lambda a, b: a + b
 ```
 
 ### Union Types
@@ -827,12 +831,12 @@ const user: User = {
 
 **Python**
 ```python
-from typing import TypedDict, Optional
+from typing import TypedDict, NotRequired  # NotRequired: Python 3.11+
 
 class User(TypedDict):
     id: int
     name: str
-    email: Optional[str]  # optional field
+    email: NotRequired[str]  # key may be missing (Optional[str] would still require it)
 
 # Or with total=False for all optional
 class UserPartial(TypedDict, total=False):
@@ -1388,7 +1392,7 @@ function logCalls(func) {
   };
 }
 
-const add = logCalls((a, b) => a + b);
+const add = logCalls(function add(a, b) { return a + b; });
 add(2, 3);  // Logs: Calling add with [2, 3]
 ```
 
