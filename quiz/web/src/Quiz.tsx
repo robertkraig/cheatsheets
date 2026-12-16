@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { getQuestions, getTopics, type Question, type Topic } from "./api";
+import { ErrorMessage } from "./ErrorMessage";
 import { bothRight, Subjects, Tally, type Mark } from "./Progress";
 import { QuestionCard } from "./QuestionCard";
 
@@ -35,19 +36,19 @@ function Start({ onStart }: { onStart: (questions: Question[]) => void }) {
   const [topic, setTopic] = useState("");
   const [count, setCount] = useState(10);
   const [busy, setBusy] = useState(false);
-  const [failed, setFailed] = useState(false);
+  const [error, setError] = useState<Error | null>(null);
 
   useEffect(() => {
-    getTopics().then(setTopics, () => setFailed(true));
+    getTopics().then(setTopics, setError);
   }, []);
 
   async function start() {
     setBusy(true);
-    setFailed(false);
+    setError(null);
     try {
       onStart(await getQuestions(count, topic));
-    } catch {
-      setFailed(true);
+    } catch (e) {
+      setError(e as Error);
       setBusy(false);
     }
   }
@@ -56,11 +57,7 @@ function Start({ onStart }: { onStart: (questions: Question[]) => void }) {
     <>
       <h1>Write it in TypeScript, then in Python</h1>
       <p>Each question asks for the same logic in both languages. Get both right to earn 1 point.</p>
-      {failed && (
-        <p role="alert" className="bad-text">
-          Couldn't reach the quiz server. Check that it's running, then try again.
-        </p>
-      )}
+      <ErrorMessage error={error} />
       <div className="setup">
         <label>Topic
           <select value={topic} onChange={(e) => setTopic(e.target.value)}>

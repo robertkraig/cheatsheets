@@ -1,10 +1,9 @@
 import { useState } from "react";
-import { submitAnswer, type Language, type Question, type Result } from "./api";
+import { submitAnswer, type ChoiceIds, type Language, type Question, type Result } from "./api";
+import { ErrorMessage } from "./ErrorMessage";
 import { HelpPanel } from "./HelpPanel";
 import { Code, Inline } from "./highlight";
 import { bothRight, LANGUAGES, NAMES, type Mark } from "./Progress";
-
-type Picks = Record<Language, string>;
 
 /** Names what went well before what needs work. */
 function feedback(mark: Mark) {
@@ -14,7 +13,7 @@ function feedback(mark: Mark) {
   return "Neither one this time. Compare the answers below.";
 }
 
-const markOf = (picks: Picks, { correct }: Result): Mark => ({
+const markOf = (picks: ChoiceIds, { correct }: Result): Mark => ({
   typescript: picks.typescript === correct.typescript,
   python: picks.python === correct.python,
 });
@@ -27,20 +26,20 @@ export function QuestionCard({ question, isLast, onAnswered, onNext }: {
   onNext: () => void;
 }) {
   const [language, setLanguage] = useState<Language>("typescript");
-  const [picks, setPicks] = useState<Picks>({ typescript: "", python: "" });
+  const [picks, setPicks] = useState<ChoiceIds>({ typescript: "", python: "" });
   const [result, setResult] = useState<Result | null>(null);
   const [busy, setBusy] = useState(false);
-  const [failed, setFailed] = useState(false);
+  const [error, setError] = useState<Error | null>(null);
 
   async function submit() {
     setBusy(true);
-    setFailed(false);
+    setError(null);
     try {
       const graded = await submitAnswer(question.id, picks);
       setResult(graded);
       onAnswered(markOf(picks, graded));
-    } catch {
-      setFailed(true);
+    } catch (e) {
+      setError(e as Error);
     } finally {
       setBusy(false);
     }
@@ -49,11 +48,7 @@ export function QuestionCard({ question, isLast, onAnswered, onNext }: {
   return (
     <>
       <h1><Inline text={question.prompt} /></h1>
-      {failed && (
-        <p role="alert" className="bad-text">
-          Couldn't reach the quiz server. Check that it's running, then try again.
-        </p>
-      )}
+      <ErrorMessage error={error} />
       {result ? (
         <>
           <Review question={question} picks={picks} result={result} />
@@ -92,7 +87,7 @@ export function QuestionCard({ question, isLast, onAnswered, onNext }: {
   );
 }
 
-function Review({ question, picks, result }: { question: Question; picks: Picks; result: Result }) {
+function Review({ question, picks, result }: { question: Question; picks: ChoiceIds; result: Result }) {
   const mark = markOf(picks, result);
   const source = (l: Language, id: string) => question[l].find((c) => c.id === id)!.code;
   return (

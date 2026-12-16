@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { getCheatsheet, type HelpLink, type Section } from "./api";
+import { ErrorMessage } from "./ErrorMessage";
 import { Markdown } from "./highlight";
 
 /** A section's markdown including its subsections. */
@@ -15,18 +16,18 @@ function withSubsections(sections: Section[], slug: string): string {
 /** Lists a question's cheat sheet sections and shows the selected one. */
 export function HelpPanel({ links }: { links: HelpLink[] }) {
   const [open, setOpen] = useState<{ slug: string; markdown: string } | null>(null);
-  const [failed, setFailed] = useState(false);
+  const [error, setError] = useState<Error | null>(null);
 
   async function toggle(slug: string) {
-    setFailed(false);
+    setError(null);
     if (open?.slug === slug) {
       setOpen(null);
       return;
     }
     try {
       setOpen({ slug, markdown: withSubsections(await getCheatsheet(), slug) });
-    } catch {
-      setFailed(true);
+    } catch (e) {
+      setError(e as Error);
     }
   }
 
@@ -47,7 +48,7 @@ export function HelpPanel({ links }: { links: HelpLink[] }) {
           </button>
         ))}
       </div>
-      {failed && <p role="alert" className="bad-text">Couldn't load that section. Is the server running?</p>}
+      <ErrorMessage error={error} />
       {open && (
         <article className="help">
           <Markdown source={open.markdown} />

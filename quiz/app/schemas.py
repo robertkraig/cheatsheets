@@ -1,4 +1,4 @@
-"""Models for everything the API accepts and returns. Mirrored in web/src/api.ts."""
+"""Models for everything the API accepts and returns. Keep in step with the Zod schemas in web/src/api.ts."""
 
 from pydantic import BaseModel
 
