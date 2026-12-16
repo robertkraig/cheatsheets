@@ -7,8 +7,19 @@ import { code, inline } from "./highlight";
 import "./help-panel";
 
 type Step = "start" | Language | "result" | "done";
+const LANGUAGES = ["typescript", "python"] as const;
 const NAMES: Record<Language, string> = { typescript: "TypeScript", python: "Python" };
 const NO_PICKS: Record<Language, string> = { typescript: "", python: "" };
+
+/** Names what went well before what needs work. */
+function feedback(mark: Record<Language, boolean>) {
+  if (bothRight(mark)) return "Nice, you got both: +1 point";
+  if (mark.typescript) return "You've got the TypeScript. The Python needs another look.";
+  if (mark.python) return "You've got the Python. The TypeScript needs another look.";
+  return "Neither one this time. Compare the answers below.";
+}
+
+const bothRight = (mark: Record<Language, boolean>) => mark.typescript && mark.python;
 
 export class QuizApp extends LitElement {
   static properties = {
@@ -33,8 +44,8 @@ export class QuizApp extends LitElement {
   declare index: number;
   declare picks: Record<Language, string>;
   declare result: Result | null;
-  /** Whether each answered question earned its point, in order. */
-  declare marks: boolean[];
+  /** Which languages were right for each answered question, in order. */
+  declare marks: Record<Language, boolean>[];
   declare busy: boolean;
   declare error: string;
 
@@ -60,11 +71,11 @@ export class QuizApp extends LitElement {
   }
 
   private get score() {
-    return this.marks.filter(Boolean).length;
+    return this.marks.filter(bothRight).length;
   }
 
   private get missed() {
-    return this.questions.filter((_, i) => this.marks[i] === false);
+    return this.questions.filter((_, i) => this.marks[i] && !bothRight(this.marks[i]));
   }
 
   private async run(action: () => Promise<void>) {
@@ -95,7 +106,10 @@ export class QuizApp extends LitElement {
     this.run(async () => {
       const result = await submitAnswer(this.question.id, this.picks);
       this.result = result;
-      this.marks = [...this.marks, result.point === 1];
+      this.marks = [...this.marks, {
+        typescript: this.picks.typescript === result.correct.typescript,
+        python: this.picks.python === result.correct.python,
+      }];
       this.step = "result";
     });
 
@@ -114,7 +128,7 @@ export class QuizApp extends LitElement {
     return html`
       <header>
         <strong>TypeScript → Python Quiz</strong>
-        <a href="#cheatsheet" target="_blank">Cheat sheet</a>
+        <a href="/cheatsheet" target="_blank">Cheat sheet</a>
       </header>
       <main>
         ${this.error ? html`<p role="alert" class="bad-text">${this.error}</p>` : nothing}
@@ -156,6 +170,11 @@ export class QuizApp extends LitElement {
         <span>Question ${this.index + 1} of ${this.questions.length} · ${q.topic}</span>
       </p>
       ${this.renderTally()}
+      ${this.marks.length ? html`
+        <details class="so-far">
+          <summary>Strong and weak subjects so far</summary>
+          ${this.renderSubjects()}
+        </details>` : nothing}
       <h1>${inline(q.prompt)}</h1>
       ${this.step === "result" ? this.renderResult() : this.renderChoices(this.step as Language)}
       <help-panel .links=${q.help}></help-panel>
@@ -172,11 +191,53 @@ export class QuizApp extends LitElement {
         <span class="marks" aria-hidden="true">
           ${this.questions.map((_, i) => {
             const mark = this.marks[i];
-            const state = mark === undefined ? (i === this.index ? "current" : "") : mark ? "right" : "wrong";
-            return html`<span class=${state}>${mark === undefined ? i + 1 : mark ? "✓" : "✗"}</span>`;
+            const state = mark === undefined ? (i === this.index ? "current" : "") : bothRight(mark) ? "right" : "wrong";
+            return html`<span class=${state}>${mark === undefined ? i + 1 : bothRight(mark) ? "✓" : "✗"}</span>`;
           })}
         </span>
       </div>
+    `;
+  }
+
+  /** One line per language, such as "Python: 7 of 10, doing well". */
+  private renderLanguages() {
+    const total = this.marks.length;
+    return html`
+      <ul class="subjects">
+        ${LANGUAGES.map((l) => {
+          const right = this.marks.filter((mark) => mark[l]).length;
+          const strong = right / total >= 0.8;
+          return html`<li>
+            <strong>${NAMES[l]}: ${right} of ${total}</strong>
+            <span class=${strong ? "good-text" : "bad-text"}>${strong ? "doing well" : "needs more practice"}</span>
+          </li>`;
+        })}
+      </ul>
+    `;
+  }
+
+  private renderSubjects() {
+    const answered = this.marks.map((mark, i) => ({ mark, q: this.questions[i] }));
+    const weak = answered.filter(({ mark }) => !bothRight(mark));
+    const strong = answered.filter(({ mark }) => bothRight(mark));
+    return html`
+      ${this.renderLanguages()}
+      ${weak.length ? html`
+        <h2 class="bad-text">Needs more practice (${weak.length})</h2>
+        <ul class="subjects">
+          ${weak.map(({ mark, q }) => html`<li>
+            ${LANGUAGES.map((l) => mark[l]
+              ? html`<span class="tag good-text">strong (${NAMES[l]})</span>`
+              : html`<span class="tag bad-text">weak (${NAMES[l]})</span>`)}
+            <strong>${q.subject}</strong>
+            ${q.help.map((h) => html`<a href="/cheatsheet#${h.slug}" target="_blank">${h.title.replaceAll("`", "")}</a> `)}
+          </li>`)}
+        </ul>` : nothing}
+      ${strong.length ? html`
+        <h2 class="good-text">Strong understanding (${strong.length})</h2>
+        <ul class="subjects">
+          ${strong.map(({ q }) => html`<li><span class="tag good-text">strong (both)</span> ${q.subject}</li>`)}
+        </ul>` : nothing}
     `;
   }
 
@@ -208,10 +269,10 @@ export class QuizApp extends LitElement {
     const last = this.index + 1 === this.questions.length;
     return html`
       <p role="status" class=${result.point ? "good-text" : "bad-text"}>
-        <strong>${result.point ? "Both right: +1 point" : "No point this time"}</strong>
+        <strong>${feedback(this.marks[this.index])}</strong>
       </p>
       <div class="columns">
-        ${(["typescript", "python"] as const).map((language) => this.renderReview(language))}
+        ${LANGUAGES.map((language) => this.renderReview(language))}
       </div>
       <p>${inline(result.explanation)}</p>
       <button class="primary" @click=${this.next}>${last ? "See results" : "Next question"}</button>
@@ -238,16 +299,9 @@ export class QuizApp extends LitElement {
     return html`
       <h1>You scored ${this.score} out of ${this.questions.length}</h1>
       ${this.renderTally()}
+      ${this.renderSubjects()}
       ${this.missed.length
-        ? html`
-            <h2>Worth reviewing</h2>
-            <ul>
-              ${this.missed.map((q) => html`<li>
-                ${inline(q.prompt)}
-                ${q.help.map((h) => html`<a href="#cheatsheet/${h.slug}" target="_blank">${h.title.replaceAll("`", "")}</a> `)}
-              </li>`)}
-            </ul>
-            <button class="primary" @click=${() => this.begin(this.missed)}>Retry missed questions</button>`
+        ? html`<button class="primary" @click=${() => this.begin(this.missed)}>Retry missed questions</button>`
         : html`<p>A perfect round.</p>`}
       <button @click=${() => { this.step = "start"; }}>New quiz</button>
     `;

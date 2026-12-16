@@ -30,6 +30,7 @@ class Question(BaseModel):
     model_config = ConfigDict(extra="forbid")
     id: str
     topic: str
+    subject: str
     prompt: str
     typescript: Half
     python: Half

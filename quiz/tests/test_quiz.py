@@ -20,7 +20,7 @@ def test_questions_do_not_reveal_answers():
     data = client.get("/api/questions?count=500").json()
     assert len(data) == len(QUESTIONS)
     for q in data:
-        assert set(q) == {"id", "topic", "prompt", "typescript", "python", "help"}
+        assert set(q) == {"id", "topic", "subject", "prompt", "typescript", "python", "help"}
         assert all(set(c) == {"id", "code"} for c in q["typescript"] + q["python"])
 
 
@@ -68,7 +68,19 @@ def test_bad_help_heading_is_rejected(tmp_path):
     bad = tmp_path / "q.yaml"
     half = "{answer: a, wrong: [b, c]}"
     bad.write_text(
-        f"- {{id: x, topic: t, prompt: p, typescript: {half}, python: {half}, explanation: e, help: [Nope]}}"
+        f"- {{id: x, topic: t, subject: s, prompt: p, typescript: {half}, python: {half}, explanation: e, help: [Nope]}}"
     )
     with pytest.raises(ValueError, match="'x'.*'Nope' does not exist"):
         load_questions(bad, SHEET)
+
+
+def test_page_paths_share_one_index_html():
+    home = client.get("/")
+    assert home.status_code == 200
+    assert client.get("/cheatsheet").text == home.text
+    assert client.get("/any/other/page").text == home.text
+
+
+def test_unknown_api_and_asset_paths_are_404():
+    assert client.get("/api/nope").status_code == 404
+    assert client.get("/assets/nope.js").status_code == 404

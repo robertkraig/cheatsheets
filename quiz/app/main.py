@@ -2,6 +2,7 @@ import random
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, Query
+from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
@@ -40,6 +41,7 @@ def questions(
         {
             "id": q.id,
             "topic": q.topic,
+            "subject": q.subject,
             "prompt": q.prompt,
             "typescript": shuffled_choices(q, "typescript"),
             "python": shuffled_choices(q, "python"),
@@ -64,7 +66,16 @@ def cheatsheet() -> list[Section]:
     return SHEET.sections
 
 
-# Serves the built index.html and its assets as plain files. Registered last so
-# it doesn't shadow the API, and absent until the web app is built.
-if (QUIZ_DIR / "web" / "dist").is_dir():
-    app.mount("/", StaticFiles(directory=QUIZ_DIR / "web" / "dist", html=True))
+DIST = QUIZ_DIR / "web" / "dist"
+app.mount("/assets", StaticFiles(directory=DIST / "assets", check_dir=False))
+
+
+# Registered last: every other path gets the same index.html, and the router in
+# web/src/main.ts decides what to show.
+@app.get("/{path:path}", include_in_schema=False)
+def web_app(path: str) -> FileResponse:
+    if path == "api" or path.startswith("api/"):
+        raise HTTPException(404, "Unknown API path")
+    if not (DIST / "index.html").is_file():
+        raise HTTPException(503, "Web app not built yet. Run `make build`.")
+    return FileResponse(DIST / "index.html")

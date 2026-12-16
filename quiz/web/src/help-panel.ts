@@ -80,7 +80,7 @@ export class HelpPanel extends LitElement {
       ${this.open
         ? html`<article class="help">
             ${renderMarkdown(this.markdown)}
-            <a href="#cheatsheet/${this.open}" target="_blank">Open in the full cheat sheet</a>
+            <a href="/cheatsheet#${this.open}" target="_blank">Open in the full cheat sheet</a>
           </article>`
         : nothing}
     `;

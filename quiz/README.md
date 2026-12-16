@@ -11,10 +11,11 @@ Needs [uv](https://docs.astral.sh/uv/), Node and make. From `quiz/`:
 make run
 ```
 
-Open http://127.0.0.1:8000. The cheat sheet is at `/#cheatsheet`.
+Open http://127.0.0.1:8000. The cheat sheet is at `/cheatsheet`.
 
 Python only serves JSON and the built files. `web/index.html` loads the
-TypeScript app, which does all the rendering, including the markdown.
+TypeScript app, which does all the rendering, including the markdown. Every page path returns that
+same file; add new pages to the router in `web/src/main.ts`.
 
 Use `make run PORT=9000` for another port, or `make` to list every command.
 
@@ -24,7 +25,8 @@ Cheat sheet edits need a restart in both modes.
 
 ## Add a question
 
-Add an entry to `data/questions.yaml`. `help` takes exact heading text from the
+Add an entry to `data/questions.yaml`. `subject` is the name shown in the
+strong/weak list. `help` takes exact heading text from the
 cheat sheet, and the server won't start if a heading doesn't exist.
 
 ```sh

@@ -38,7 +38,7 @@ export class CheatSheet extends LitElement {
 
   render() {
     return html`
-      <header><a href="#">Quiz</a></header>
+      <header><a href="/">Quiz</a></header>
       <main class="help">
         ${this.error ? html`<p role="alert" class="bad-text">${this.error}</p>` : nothing}
         ${this.sections.map((s) => html`<section id=${s.slug}>${renderMarkdown(s.markdown)}</section>`)}

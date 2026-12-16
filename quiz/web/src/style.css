@@ -64,3 +64,8 @@ help-panel { display: block; margin-top: 2rem; padding-top: 1rem; border-top: 1p
 .help table { display: block; overflow-x: auto; border-collapse: collapse; }
 .help td, .help th { border: 1px solid var(--line); padding: .35rem .6rem; text-align: left; }
 .help-links + .help { margin-top: 1rem; padding: 0 1rem 1rem; border: 1px solid var(--line); border-radius: 8px; }
+.subjects { list-style: none; margin: 1rem 0; padding: 0; display: grid; gap: .4rem; }
+.subjects li { display: flex; flex-wrap: wrap; align-items: baseline; gap: .2rem .75rem; }
+.tag { padding: .05rem .5rem; border: 1px solid currentColor; border-radius: 4px; font-size: .85rem; }
+.so-far { margin-top: .75rem; }
+.so-far summary { cursor: pointer; color: var(--accent); }

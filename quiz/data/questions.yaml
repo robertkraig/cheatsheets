@@ -1,11 +1,13 @@
 # Each question needs both halves right to score a point.
+# `subject` is the short name shown in the strong/weak list.
 # `help` lists exact heading text from JavaScriptToPythonDev.md; the server
 # refuses to start if a heading is missing, so renames can't go unnoticed.
 
 # --- Logic -----------------------------------------------------------------
 - id: check-no-value
   topic: Logic
-  prompt: Run the code only when `x` holds no value (in TypeScript, either null or undefined).
+  subject: 'null / None checks'
+  prompt: 'Run the code only when `x` is null or undefined (TypeScript) or None (Python). Values like `0`, `""` and `false` must not trigger it.'
   typescript:
     answer: |
       if (x == null) {
@@ -31,11 +33,12 @@
       - |
         if x is null:
             run()
-  explanation: Loose `== null` matches both null and undefined, while `!x` also catches 0 and "". Python has one empty value, None, and you test it by identity with `is`.
+  explanation: '`!x` and `not x` ask "is it falsy?", so they also run for `0`, `""` and `false` (and in Python, empty lists and dicts). To ask "is it missing?", use `x == null`, which matches both null and undefined, or `x is None`.'
   help: [None vs null/undefined]
 
 - id: empty-list-check
   topic: Logic
+  subject: 'Empty arrays/lists and truthiness'
   prompt: 'Run the code only when the array/list `items` is empty.'
   typescript:
     answer: |
@@ -67,6 +70,7 @@
 
 - id: ternary
   topic: Logic
+  subject: 'Conditional expressions (ternary)'
   prompt: 'Set `msg` to "big" when the number `x` is over 10, otherwise "small".'
   typescript:
     answer: |
@@ -89,6 +93,7 @@
 
 - id: error-handling
   topic: Logic
+  subject: 'try / catch / finally'
   prompt: Call `risky()`, pass any error to `handle`, and always call `cleanup()`.
   typescript:
     answer: |
@@ -143,6 +148,7 @@
 
 - id: match-value
   topic: Logic
+  subject: 'switch / match'
   prompt: 'Given the string `status`, call `start()` for "pending", `archive()` for "done", and `unknown()` for anything else.'
   typescript:
     answer: |
@@ -209,6 +215,7 @@
 # --- Loops -----------------------------------------------------------------
 - id: loop-with-index
   topic: Loops
+  subject: 'Looping with an index'
   prompt: 'Loop over the array/list `items` and print each index with its value.'
   typescript:
     answer: |
@@ -234,6 +241,7 @@
 
 - id: loop-one-to-five
   topic: Loops
+  subject: 'Number ranges'
   prompt: Print the numbers 1 through 5.
   typescript:
     answer: |
@@ -259,6 +267,7 @@
 
 - id: loop-key-value
   topic: Loops
+  subject: 'Looping over objects/dicts'
   prompt: 'Print every key and value in the plain object/dict `data`.'
   typescript:
     answer: |
@@ -286,6 +295,7 @@
 
 - id: safe-lookup
   topic: Loops
+  subject: 'Lookups with a default'
   prompt: 'Read `count` from the plain object/dict `data`, using 0 only when it is missing.'
   typescript:
     answer: |
@@ -308,6 +318,7 @@
 
 - id: parallel-lists
   topic: Loops
+  subject: 'Looping over two lists (zip)'
   prompt: 'Given two arrays/lists of equal length, `names` and `ages`, print each name with the age at the same position.'
   typescript:
     answer: |
@@ -333,6 +344,7 @@
 
 - id: search-not-found
   topic: Loops
+  subject: 'Searching a list (for-else)'
   prompt: 'Print "not found" once, and only if `target` is not in the array/list `items`. The Python version uses a loop with `else`.'
   typescript:
     answer: |
@@ -367,6 +379,7 @@
 # --- Collections -----------------------------------------------------------
 - id: filter-evens
   topic: Collections
+  subject: 'Filtering'
   prompt: 'Keep only the even numbers from the array/list `arr`.'
   typescript:
     answer: |
@@ -389,6 +402,7 @@
 
 - id: filter-then-map
   topic: Collections
+  subject: 'Filter and map together'
   prompt: 'From the array/list of numbers `arr`, double every number greater than 5 and drop the rest.'
   typescript:
     answer: |
@@ -411,6 +425,7 @@
 
 - id: build-lookup
   topic: Collections
+  subject: 'Building objects/dicts'
   prompt: 'From the array/list of numbers `nums`, build a plain object/dict that maps each number to its square.'
   typescript:
     answer: |
@@ -433,6 +448,7 @@
 
 - id: first-and-rest
   topic: Collections
+  subject: 'Destructuring / unpacking'
   prompt: 'Put the first item of the array/list `items` in `first` and all the others in `rest`.'
   typescript:
     answer: |
@@ -455,6 +471,7 @@
 
 - id: swap
   topic: Collections
+  subject: 'Swapping variables'
   prompt: Swap the values of `a` and `b`.
   typescript:
     answer: |
@@ -479,6 +496,7 @@
 
 - id: merge-objects
   topic: Collections
+  subject: 'Merging objects/dicts'
   prompt: 'Merge the plain objects/dicts `a` and `b` into a new one, with `b` winning on shared keys.'
   typescript:
     answer: |
@@ -501,6 +519,7 @@
 
 - id: last-two
   topic: Collections
+  subject: 'Slicing from the end'
   prompt: 'Get the last two items of the array/list `arr`.'
   typescript:
     answer: |
@@ -523,6 +542,7 @@
 
 - id: reverse-copy
   topic: Collections
+  subject: 'Reversing a copy'
   prompt: 'Make a reversed copy of the array/list `arr` without changing the original.'
   typescript:
     answer: |
@@ -545,6 +565,7 @@
 
 - id: flatten
   topic: Collections
+  subject: 'Flattening nested lists'
   prompt: 'Flatten `nested`, an array/list of arrays/lists, by one level.'
   typescript:
     answer: |
@@ -567,6 +588,7 @@
 
 - id: any-match
   topic: Collections
+  subject: 'some / any'
   prompt: 'Check whether at least one number in the array/list `nums` is negative.'
   typescript:
     answer: |
@@ -590,6 +612,7 @@
 # --- Functions -------------------------------------------------------------
 - id: rest-params
   topic: Functions
+  subject: 'Rest parameters / *args'
   prompt: Write a function that adds up any number of positional arguments.
   typescript:
     answer: |
@@ -618,6 +641,7 @@
 
 - id: spread-object-args
   topic: Functions
+  subject: 'Passing an object/dict as arguments'
   prompt: '`user` is a plain object/dict holding `name` and `age`. Pass its contents to `greet`, which takes one object in TypeScript and keyword arguments in Python.'
   typescript:
     answer: |
@@ -640,6 +664,7 @@
 
 - id: lambda
   topic: Functions
+  subject: 'Arrow functions / lambdas'
   prompt: Write an inline function that doubles a number.
   typescript:
     answer: |
@@ -664,6 +689,7 @@
 
 - id: reduce-sum
   topic: Functions
+  subject: 'reduce'
   prompt: 'Add up the array/list of numbers `nums` with reduce, starting from 0.'
   typescript:
     answer: |
@@ -688,6 +714,7 @@
 
 - id: wrapper
   topic: Functions
+  subject: 'Function wrappers / decorators'
   prompt: "`logCalls` / `log_calls` takes a function and returns a version that logs every call. Use it to make a logging version of `add`."
   typescript:
     answer: |
@@ -724,6 +751,7 @@
 
 - id: generator
   topic: Functions
+  subject: 'Generators'
   prompt: Write a generator that yields 1 and then 2.
   typescript:
     answer: |
@@ -761,6 +789,7 @@
 # --- Types -----------------------------------------------------------------
 - id: typed-function
   topic: Types
+  subject: 'Function type annotations'
   prompt: Declare `greet`, which takes a string and a whole number and returns a string.
   typescript:
     answer: |
@@ -792,6 +821,7 @@
 
 - id: nullable-param
   topic: Types
+  subject: 'Nullable types'
   prompt: Declare a parameter `value` that must be passed, but may be a string or null/None.
   typescript:
     answer: |
@@ -814,6 +844,7 @@
 
 - id: literal-type
   topic: Types
+  subject: 'Literal types'
   prompt: Define a type that only allows "on" or "off".
   typescript:
     answer: |
@@ -838,6 +869,7 @@
 
 - id: optional-key
   topic: Types
+  subject: 'Optional keys (TypedDict)'
   prompt: 'Define the type of a plain object/dict for a user: `id` is required, and the `email` key may be left out entirely. In Python, use `TypedDict` from `typing`.'
   typescript:
     answer: |
@@ -875,6 +907,7 @@
 
 - id: callback-type
   topic: Types
+  subject: 'Callback types'
   prompt: Define a type for a function that takes a string and returns nothing.
   typescript:
     answer: |
@@ -897,6 +930,7 @@
 
 - id: structural-type
   topic: Types
+  subject: 'Interfaces / Protocol'
   prompt: Define a type matched by any object with a `draw` method, without it having to inherit from or implement anything.
   typescript:
     answer: |
@@ -930,6 +964,7 @@
 # --- Classes ---------------------------------------------------------------
 - id: constructor
   topic: Classes
+  subject: 'Constructors'
   prompt: Define a class that stores the `name` passed to its constructor.
   typescript:
     answer: |
@@ -973,6 +1008,7 @@
 
 - id: call-parent
   topic: Classes
+  subject: 'Calling the parent constructor'
   prompt: In a subclass constructor, pass `name` to the parent constructor.
   typescript:
     answer: |
@@ -1004,6 +1040,7 @@
 
 - id: getter
   topic: Classes
+  subject: 'Getters / @property'
   prompt: Add a computed `area` that is read as `sq.area`, without parentheses.
   typescript:
     answer: |
@@ -1058,6 +1095,7 @@
 
 - id: data-class
   topic: Classes
+  subject: 'Data classes'
   prompt: Define a `User` with `id` and `name`, without writing the field assignments yourself.
   typescript:
     answer: |
@@ -1099,6 +1137,7 @@
 # --- Modules ---------------------------------------------------------------
 - id: named-import
   topic: Modules
+  subject: 'Named imports'
   prompt: Import only `add` from the `math_helpers` module.
   typescript:
     answer: |
@@ -1121,6 +1160,7 @@
 
 - id: sibling-import
   topic: Modules
+  subject: 'Relative imports'
   prompt: From inside the `utils` package, import `add` from the neighbouring file `helpers` using a relative import.
   typescript:
     answer: |
@@ -1144,6 +1184,7 @@
 # --- Async and resources ---------------------------------------------------
 - id: parallel-await
   topic: Async
+  subject: 'Running async calls in parallel'
   prompt: Inside an async function, run both fetches at the same time and wait for both results.
   typescript:
     answer: |
@@ -1180,6 +1221,7 @@
 
 - id: async-from-sync
   topic: Async
+  subject: 'Starting async code'
   prompt: From ordinary non-async code, start the async function `main` and print its result.
   typescript:
     answer: |
@@ -1202,6 +1244,7 @@
 
 - id: cleanup-resource
   topic: Resources
+  subject: 'Closing files safely'
   prompt: Open `data.txt`, read it, and make sure the file is closed even if reading fails.
   typescript:
     answer: |

@@ -8,6 +8,7 @@ export interface Section extends HelpLink { level: number; markdown: string }
 export interface Question {
   id: string;
   topic: string;
+  subject: string;
   prompt: string;
   typescript: Choice[];
   python: Choice[];
