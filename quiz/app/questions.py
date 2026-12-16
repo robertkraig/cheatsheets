@@ -8,6 +8,7 @@ import yaml
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from .cheatsheet import Cheatsheet
+from .schemas import Choice, ChoiceIds
 
 
 class Half(BaseModel):
@@ -43,15 +44,18 @@ def choice_id(question_id: str, language: str, code: str) -> str:
     return hashlib.sha256(f"{question_id}|{language}|{code}".encode()).hexdigest()[:12]
 
 
-def answer_id(question: Question, language: str) -> str:
-    return choice_id(question.id, language, getattr(question, language).answer)
+def correct_ids(question: Question) -> ChoiceIds:
+    return ChoiceIds(
+        typescript=choice_id(question.id, "typescript", question.typescript.answer),
+        python=choice_id(question.id, "python", question.python.answer),
+    )
 
 
-def shuffled_choices(question: Question, language: str) -> list[dict[str, str]]:
+def shuffled_choices(question: Question, language: str) -> list[Choice]:
     half: Half = getattr(question, language)
     codes = [half.answer, *half.wrong]
     random.shuffle(codes)
-    return [{"id": choice_id(question.id, language, c), "code": c} for c in codes]
+    return [Choice(id=choice_id(question.id, language, c), code=c) for c in codes]
 
 
 def load_questions(path: Path, sheet: Cheatsheet) -> dict[str, Question]:

@@ -1,24 +1,15 @@
 """Splits a markdown cheat sheet into sections. Rendering is the web app's job."""
 
 import re
-from dataclasses import dataclass
 from pathlib import Path
+
+from .schemas import Section
 
 HEADING = re.compile(r"(#{1,6})\s+(.+?)\s*$")
 
 
 def slugify(title: str) -> str:
     return re.sub(r"[^a-z0-9_]+", "-", title.lower()).strip("-")
-
-
-@dataclass
-class Section:
-    """A heading and the markdown below it, up to the next heading of any level."""
-
-    slug: str
-    title: str
-    level: int
-    markdown: str
 
 
 class Cheatsheet:
@@ -38,7 +29,9 @@ class Cheatsheet:
                 while slug in slugs:
                     slug, n = f"{base}-{n}", n + 1
                 slugs.add(slug)
-                self.sections.append(Section(slug, title, len(heading[1]), ""))
+                self.sections.append(
+                    Section(slug=slug, title=title, level=len(heading[1]), markdown="")
+                )
             if self.sections:
                 self.sections[-1].markdown += line
 

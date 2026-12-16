@@ -3,13 +3,14 @@ import ast
 import pytest
 from fastapi.testclient import TestClient
 
-from app.main import QUESTIONS, QUIZ_DIR, SHEET, app
-from app.questions import answer_id, load_questions
+from app.main import app
+from app.questions import correct_ids, load_questions
+from app.service import QUIZ_DIR, quiz
 
 client = TestClient(app)
 
 
-@pytest.mark.parametrize("q", QUESTIONS.values(), ids=lambda q: q.id)
+@pytest.mark.parametrize("q", quiz.questions.values(), ids=lambda q: q.id)
 def test_python_answers_parse(q):
     # Wrapped in an async function so `await` and `return` are allowed.
     body = "\n".join("    " + line for line in q.python.answer.splitlines())
@@ -18,7 +19,7 @@ def test_python_answers_parse(q):
 
 def test_questions_do_not_reveal_answers():
     data = client.get("/api/questions?count=500").json()
-    assert len(data) == len(QUESTIONS)
+    assert len(data) == len(quiz.questions)
     for q in data:
         assert set(q) == {"id", "topic", "subject", "prompt", "typescript", "python", "help"}
         assert all(set(c) == {"id", "code"} for c in q["typescript"] + q["python"])
@@ -39,11 +40,12 @@ def test_topic_filter():
 
 @pytest.mark.parametrize("ts_ok,py_ok,point", [(1, 1, 1), (1, 0, 0), (0, 1, 0), (0, 0, 0)])
 def test_point_needs_both_languages(ts_ok, py_ok, point):
-    q = next(iter(QUESTIONS.values()))
+    q = next(iter(quiz.questions.values()))
+    correct = correct_ids(q)
     body = {
         "question_id": q.id,
-        "typescript": answer_id(q, "typescript") if ts_ok else "wrong",
-        "python": answer_id(q, "python") if py_ok else "wrong",
+        "typescript": correct.typescript if ts_ok else "wrong",
+        "python": correct.python if py_ok else "wrong",
     }
     assert client.post("/api/answers", json=body).json()["point"] == point
 
@@ -59,7 +61,7 @@ def test_cheatsheet_is_complete_markdown():
 
 
 def test_code_comments_are_not_headings():
-    titles = [s.title for s in SHEET.sections]
+    titles = [s.title for s in quiz.sheet.sections]
     assert "Slicing" in titles
     assert "Step/stride" not in titles
 
@@ -71,7 +73,7 @@ def test_bad_help_heading_is_rejected(tmp_path):
         f"- {{id: x, topic: t, subject: s, prompt: p, typescript: {half}, python: {half}, explanation: e, help: [Nope]}}"
     )
     with pytest.raises(ValueError, match="'x'.*'Nope' does not exist"):
-        load_questions(bad, SHEET)
+        load_questions(bad, quiz.sheet)
 
 
 def test_page_paths_share_one_index_html():
