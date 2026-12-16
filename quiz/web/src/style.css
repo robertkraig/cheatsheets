@@ -59,7 +59,7 @@ legend { padding: 0; margin-bottom: .6rem; font-weight: 600; }
 .columns .code, .help pre { padding: .8rem; background: var(--surface) !important; border: 1px solid var(--line); border-radius: 8px; }
 .columns .good { border-color: var(--good); }
 .columns .bad { border-color: var(--bad); }
-help-panel { display: block; margin-top: 2rem; padding-top: 1rem; border-top: 1px solid var(--line); }
+.help-panel { display: block; margin-top: 2rem; padding-top: 1rem; border-top: 1px solid var(--line); }
 .help-links { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .75rem; color: var(--muted); }
 .help table { display: block; overflow-x: auto; border-collapse: collapse; }
 .help td, .help th { border: 1px solid var(--line); padding: .35rem .6rem; text-align: left; }

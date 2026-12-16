@@ -308,6 +308,14 @@ for row in matrix:
 # Flattened with comprehension
 flat = [item for row in matrix for item in row]
 print(flat)  # [1, 2, 3, 4, 5, 6]
+
+# Same thing, split up to show the nesting
+# (indentation inside brackets is optional; Black and Ruff will undo it)
+flat = [
+    item
+    for row in matrix
+        for item in row
+]
 ```
 
 ---
@@ -324,6 +332,13 @@ const doubled = arr.map(x => x * 2);
 const evens = arr.filter(x => x % 2 === 0);
 // Map + Filter
 const result = arr.filter(x => x > 5).map(x => x * 2);
+
+// Object -> [key, value] pairs (take apart)
+Object.entries({ a: 1, b: 2 });               // [["a", 1], ["b", 2]]
+// [key, value] pairs -> object (build)
+Object.fromEntries([["a", 1], ["b", 2]]);     // { a: 1, b: 2 }
+// Build an object from an array (Python: dict comprehension)
+const squares = Object.fromEntries(arr.map(x => [x, x ** 2]));
 ```
 
 **Python**
@@ -336,6 +351,13 @@ evens = [x for x in arr if x % 2 == 0]
 
 # Map + Filter combined
 result = [x * 2 for x in arr if x > 5]
+
+# Same thing, split up: read from the "for" down, then the result at the top
+result = [
+    x * 2
+    for x in arr
+        if x > 5
+]
 
 # Nested comprehension
 matrix = [[i * j for j in range(3)] for i in range(3)]

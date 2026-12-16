@@ -71,7 +71,7 @@ app.mount("/assets", StaticFiles(directory=DIST / "assets", check_dir=False))
 
 
 # Registered last: every other path gets the same index.html, and the router in
-# web/src/main.ts decides what to show.
+# web/src/main.tsx decides what to show.
 @app.get("/{path:path}", include_in_schema=False)
 def web_app(path: str) -> FileResponse:
     if path == "api" or path.startswith("api/"):

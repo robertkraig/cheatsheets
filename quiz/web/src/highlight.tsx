@@ -1,5 +1,3 @@
-import { html } from "lit";
-import { unsafeHTML } from "lit/directives/unsafe-html.js";
 import MarkdownIt from "markdown-it";
 import { createHighlighterCoreSync } from "shiki/core";
 import { createJavaScriptRegexEngine } from "shiki/engine/javascript";
@@ -25,13 +23,28 @@ const highlight = (source: string, lang: string) =>
     defaultColor: "light-dark()",
   });
 
-/** A highlighted <pre>. Shiki escapes the source, so its output is safe to insert. */
-export const code = (source: string, language: string) => unsafeHTML(highlight(source, language));
-
-/** Turns `backticked` text into code elements. */
-export const inline = (text: string) =>
-  text.split("`").map((part, i) => (i % 2 ? html`<code>${part}</code>` : part));
-
 const markdown = new MarkdownIt({ html: false, highlight });
 
-export const renderMarkdown = (source: string) => unsafeHTML(markdown.render(source));
+// Shiki and markdown-it both escape their input, so their HTML is safe to insert.
+
+export function Code({ source, language, className = "" }: {
+  source: string;
+  language: string;
+  className?: string;
+}) {
+  return (
+    <div
+      className={`code ${className}`}
+      dangerouslySetInnerHTML={{ __html: highlight(source, language) }}
+    />
+  );
+}
+
+export function Markdown({ source, id }: { source: string; id?: string }) {
+  return <section id={id} dangerouslySetInnerHTML={{ __html: markdown.render(source) }} />;
+}
+
+/** Turns `backticked` text into code elements. */
+export function Inline({ text }: { text: string }) {
+  return text.split("`").map((part, i) => (i % 2 ? <code key={i}>{part}</code> : part));
+}

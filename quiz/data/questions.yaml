@@ -391,12 +391,22 @@
         const evens = arr.find((x) => x % 2 === 0);
   python:
     answer: |
-      evens = [x for x in arr if x % 2 == 0]
+      evens = [
+          x
+          for x in arr
+              if x % 2 == 0
+      ]
     wrong:
       - |
-        evens = [x if x % 2 == 0 for x in arr]
+        evens = [
+            x if x % 2 == 0
+            for x in arr
+        ]
       - |
-        evens = [x % 2 == 0 for x in arr]
+        evens = [
+            x % 2 == 0
+            for x in arr
+        ]
   explanation: In a comprehension, a filtering `if` goes after the loop.
   help: [List/Dict/Set Comprehensions]
 
@@ -414,12 +424,23 @@
         const out = arr.map((x) => (x > 5 ? x * 2 : x));
   python:
     answer: |
-      out = [x * 2 for x in arr if x > 5]
+      out = [
+          x * 2
+          for x in arr
+              if x > 5
+      ]
     wrong:
       - |
-        out = [x * 2 if x > 5 else x for x in arr]
+        out = [
+            x * 2 if x > 5 else x
+            for x in arr
+        ]
       - |
-        out = [x for x in arr if x * 2 > 5]
+        out = [
+            x
+            for x in arr
+                if x * 2 > 5
+        ]
   explanation: One comprehension covers both steps. An `if/else` before `for` transforms items but never drops them.
   help: [List/Dict/Set Comprehensions]
 
@@ -437,13 +458,22 @@
         const sq = nums.map((n) => ({ [n]: n ** 2 }));
   python:
     answer: |
-      sq = {n: n ** 2 for n in nums}
+      sq = {
+          n: n ** 2
+          for n in nums
+      }
     wrong:
       - |
-        sq = {n, n ** 2 for n in nums}
+        sq = {
+            n, n ** 2
+            for n in nums
+        }
       - |
-        sq = [{n: n ** 2} for n in nums]
-  explanation: A colon inside the braces makes it a dict comprehension. Without one, braces build a set.
+        sq = [
+            {n: n ** 2}
+            for n in nums
+        ]
+  explanation: '`Object.entries` takes an object apart into [key, value] pairs, and `Object.fromEntries` builds an object from them. Plain `map` always gives you an array. In Python, a colon inside the braces makes it a dict comprehension; without one, braces build a set.'
   help: [List/Dict/Set Comprehensions]
 
 - id: first-and-rest
@@ -577,10 +607,18 @@
         const flat = nested.join();
   python:
     answer: |
-      flat = [x for row in nested for x in row]
+      flat = [
+          x
+          for row in nested
+              for x in row
+      ]
     wrong:
       - |
-        flat = [x for x in row for row in nested]
+        flat = [
+            x
+            for x in row
+                for row in nested
+        ]
       - |
         flat = [*nested]
   explanation: Loops in a comprehension read left to right in the same order as nested `for` statements, outer loop first.
